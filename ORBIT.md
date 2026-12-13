@@ -2,7 +2,19 @@
 
 Orbit is a Windows desktop fork of [QLongYan's HD2LobbyBrowser V33](https://github.com/QLongYan/HD2LobbyBrowser/tree/235773bae337ae4751f040371de98f2463fbbe16). It uses the original project's Steam public room discovery and mission tables with a new Qt window. It runs independently of Echelon, MDL3 and Chef.
 
-## Start playing
+## Start from Steam
+
+This installation uses a Steam launch option for Helldivers 2. The game directory contains a LobbyBrowser folder with OrbitSteam.exe, OrbitHD2.exe and _internal. The Steam setting is:
+
+```text
+"E:\SteamLibrary\steamapps\common\Helldivers 2\LobbyBrowser\OrbitSteam.exe" %command%
+```
+
+Press Play in Steam as usual. OrbitSteam forwards Steam's normal game command to start_protected_game.exe and starts Orbit in the notification area. Press F6 to browse. If Orbit was already open, it switches to following this session. Orbit checks for helldivers2.exe once per second, including while hidden. After the game disappears for three seconds, Orbit exits. If the game never appears it exits after three minutes.
+
+To disable automatic startup, clear Helldivers 2 → Properties → General → Launch Options in Steam. Do this before moving or removing the LobbyBrowser folder. The standalone shortcut opens Orbit without requiring a game session.
+
+## Start manually
 
 1. Open Steam and launch Helldivers 2 in borderless or windowed mode. Exclusive fullscreen can cover desktop overlays.
 2. Start OrbitHD2.exe and keep its adjacent _internal folder in place. If Orbit is already running, the shortcut reopens it.

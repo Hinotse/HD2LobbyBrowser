@@ -43,6 +43,7 @@ from .rooms import (
     options,
     search_terms,
 )
+from .session import GameSession
 from .visuals import (
     FAINT,
     GOLD,
@@ -183,6 +184,7 @@ class Orbit(QWidget):
         self.scanning = False
         self.game = False
         self.game_check = 0
+        self.session = None
         self.hotkey = ""
         self.setWindowOpacity(self.opacity_value() / 100)
         self.last_window = None
@@ -806,13 +808,26 @@ class Orbit(QWidget):
             self.status.setToolTip(self.detail)
         self.refresh_btn.setEnabled(not self.scanning)
 
+    def follow_game(self):
+        self.session = GameSession(time.monotonic())
+        self.conceal()
+        self.tick()
+
     def tick(self):
-        if not self.isVisible():
-            return
         now = time.monotonic()
+        if self.session:
+            self.game = core.game_running()
+            self.game_check = now
+            if self.session.finished(self.game, now):
+                self.close()
+                return
         if self.scanning and now - self.started > 65:
             self.worker.kill()
-        if now - self.game_check >= 4:
+        if not self.isVisible():
+            return
+        if self.session:
+            self.selection()
+        elif now - self.game_check >= 4:
             self.game_check = now
             self.game = not self.demo and core.game_running()
             self.selection()
@@ -942,10 +957,13 @@ def application():
 def run():
     app = application()
     demo = "--demo" in sys.argv
+    follow = "--follow-game" in sys.argv and not demo
     key = "OrbitHD2-overlay-v1" + ("-demo" if demo else "")
     sock = QLocalSocket()
     sock.connectToServer(key)
     if sock.waitForConnected(200):
+        sock.write(b"follow\n" if follow else b"show\n")
+        sock.waitForBytesWritten(500)
         sock.disconnectFromServer()
         return 0
     server = QLocalServer()
@@ -956,11 +974,20 @@ def run():
 
     def show_existing():
         peer = server.nextPendingConnection()
-        if peer:
-            peer.deleteLater()
-        window.reveal()
+        if not peer:
+            return
+        if not peer.canReadLine():
+            peer.waitForReadyRead(500)
+        request = bytes(peer.readLine(16)).strip()
+        peer.deleteLater()
+        if request == b"follow" and not demo:
+            window.follow_game()
+        else:
+            window.reveal()
 
     server.newConnection.connect(show_existing)
-    if "--tray" not in sys.argv or not window.tray:
+    if follow:
+        window.follow_game()
+    elif "--tray" not in sys.argv or not window.tray:
         window.reveal()
     return app.exec()

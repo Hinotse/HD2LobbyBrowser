@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QPushButton
 from overlay.discovery import can_join, core, join_url, read, save, scan
 from overlay.rooms import Labels, age_text, filtered, options, search_terms
 from overlay.sample import sample
+from overlay.session import GameSession
 from overlay.window import HOTKEY_ID, Combo, Orbit, Toggle, application
 
 
@@ -68,6 +69,20 @@ class Logic(unittest.TestCase):
     def test_no_steam(self):
         with patch.object(core, "steam_running", return_value=False):
             self.assertEqual(scan(), {"error": "steam"})
+
+    def test_start_timeout(self):
+        session = GameSession(42)
+        self.assertFalse(session.finished(False, 221))
+        self.assertTrue(session.finished(False, 222))
+
+    def test_process_restart_grace(self):
+        session = GameSession(0)
+        self.assertFalse(session.finished(True, 10))
+        self.assertFalse(session.finished(False, 14))
+        self.assertFalse(session.finished(True, 16))
+        self.assertFalse(session.finished(False, 25))
+        self.assertFalse(session.finished(False, 27))
+        self.assertTrue(session.finished(False, 28))
 
     def test_assets(self):
         self.assertGreater(len(core.PLANETS), 250)
@@ -169,6 +184,22 @@ class Desktop(unittest.TestCase):
                 refresh.assert_called_once()
             finally:
                 w.testing = True
+
+    def test_hidden_game_session(self):
+        w = self.win
+        with patch.object(core, "game_running", return_value=True):
+            w.hotkey = "F6"
+            w.follow_game()
+            w.hotkey = ""
+            self.assertFalse(w.isVisible())
+            self.assertTrue(w.session.seen)
+            self.assertFalse(w.exit_requested)
+        with patch.object(core, "game_running", return_value=False):
+            w.tick()
+            self.assertFalse(w.exit_requested)
+            w.session.missing_since -= 5
+            w.tick()
+            self.assertTrue(w.exit_requested)
 
     def test_hotkey(self):
         import ctypes
