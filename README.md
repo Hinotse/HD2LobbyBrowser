@@ -1,4 +1,8 @@
-# HD2LobbyBrowser
+# Orbit HD2
+
+Windows overlay fork of HD2LobbyBrowser V33. Use [the Orbit guide](ORBIT.md) for controls, build steps and limitations. The original V33 documentation follows.
+
+## HD2LobbyBrowser
 官方只能随机匹配：看不到任务、看不到地区、看不到房主是什么平台，
 进去才发现队友全在国外，或者根本不是你想打的那个任务。
 这个工具把「所有公开大厅」列出来，你自己挑。
