@@ -4,15 +4,25 @@ Orbit is a Windows desktop fork of [QLongYan's HD2LobbyBrowser V33](https://gith
 
 ## Start from Steam
 
-This installation uses a Steam launch option for Helldivers 2. The game directory contains a LobbyBrowser folder with OrbitSteam.exe, OrbitHD2.exe and _internal. The Steam setting is:
+1. In your Steam Library, right-click **Helldivers 2** and choose **Manage → Browse local files**. Create a folder named `LobbyBrowser` beside `start_protected_game.exe`.
+2. Copy the entire Orbit build (including `_internal`) into `LobbyBrowser`. Keep `OrbitHD2.exe`, `OrbitSteam.exe` and `_internal` together.
+3. In File Explorer, hold **Shift** and right-click **OrbitSteam.exe**. Choose **Copy as path**.
+4. In Steam, right-click **Helldivers 2** and open **Properties → General → Launch Options**. Save any existing text so you can restore it later.
+5. Paste the copied path into the field, then add one space and `%command%`. The whole line should follow this pattern.
 
 ```text
-"E:\SteamLibrary\steamapps\common\Helldivers 2\LobbyBrowser\OrbitSteam.exe" %command%
+"<Helldivers 2 folder>\LobbyBrowser\OrbitSteam.exe" %command%
 ```
 
-Press Play in Steam as usual. OrbitSteam forwards Steam's normal game command to start_protected_game.exe and starts Orbit in the notification area. Press F6 to browse. If Orbit was already open, it switches to following this session. Orbit checks for helldivers2.exe once per second, including while hidden. After the game disappears for three seconds, Orbit exits. If the game never appears it exits after three minutes.
+**`<Helldivers 2 folder>` is a placeholder.** Use your own full path with one pair of double quotes around it. Leave `%command%` exactly as written, outside the quotes.
 
-To disable automatic startup, clear Helldivers 2 → Properties → General → Launch Options in Steam. Do this before moving or removing the LobbyBrowser folder. The standalone shortcut opens Orbit without requiring a game session.
+Close **Properties** and click **Play**. Steam replaces `%command%` with the normal game launch command. `OrbitSteam.exe` starts the game and opens Orbit in the system tray. Press **F6** to browse. Use **borderless** or **windowed** mode so the overlay stays visible.
+
+Orbit exits about three seconds after the game closes. If the game never starts, Orbit exits after three minutes.
+
+**To undo**, restore your previous launch options, or clear the field if it was empty. Do this before moving or removing the folder.
+
+If Orbit is already running when you press **Play**, it switches to following the game session.
 
 ## Start manually
 
